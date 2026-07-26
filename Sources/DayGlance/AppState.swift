@@ -165,31 +165,26 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
 
     // MARK: - ステータスバー表示
 
-    // ノッチ搭載MacはメニューバーがきわめてタイトなのでUIは最小幅に抑える
-    func statusText() -> String {
-        let now = Date()
-        if let cur = upcoming.first(where: { $0.start <= now && now < $0.end }) {
-            return "🕐\(short(cur.title, 5))"
-        }
-        if let next = upcoming.first(where: { $0.start > now }) {
-            let mins = Int(next.start.timeIntervalSince(now) / 60)
-            if mins <= 60 {
-                return "\(mins)分後 \(short(next.title, 4))"
-            }
-            return "\(hhmm(next.start)) \(short(next.title, 4))"
-        }
-        return "📅"
+    /// 今日中の、まだ終わっていない予定（開催中を含む）
+    func todayRemaining(_ ref: Date = Date()) -> [DayEvent] {
+        let endOfDay = Calendar.current.startOfDay(for: ref).addingTimeInterval(24 * 3600)
+        return events.filter { !$0.isAllDay && $0.end > ref && $0.start < endOfDay }
+    }
+
+    /// メニューバー表示: 今日の残り予定を "[10:00]会議 [11:00]ゼミ" 形式で連結
+    /// （明日以降の予定は含めない）
+    func statusLine() -> String {
+        let items = todayRemaining()
+        if items.isEmpty { return "📅" }
+        return items.map { "[\(hhmm($0.start))]\(short($0.title, 12))" }.joined(separator: " ")
     }
 
     func statusTooltip() -> String {
-        let now = Date()
-        if let cur = upcoming.first(where: { $0.start <= now && now < $0.end }) {
-            return "開催中: \(cur.title)（〜\(hhmm(cur.end))）"
-        }
-        if let next = upcoming.first(where: { $0.start > now }) {
-            return "次の予定: \(hhmm(next.start)) \(next.title)"
-        }
-        return "今日はこのあと予定なし"
+        let items = todayRemaining()
+        if items.isEmpty { return "今日はこのあと予定なし" }
+        return "今日の残りの予定:\n"
+            + items.map { "\(hhmm($0.start))–\(hhmm($0.end)) \($0.title)" }
+                .joined(separator: "\n")
     }
 
     private func short(_ s: String, _ n: Int) -> String {

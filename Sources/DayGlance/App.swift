@@ -54,9 +54,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateStatusTitle()
     }
 
+    // メニューバーのティッカー表示。
+    // ノッチ搭載Macではメニューバー項目が長いとmacOSに丸ごと非表示にされるため、
+    // 収まらないときは幅を固定して文字を横に流す（マーキー）。
+    private var marqueeText = ""
+    private var marqueeOffset = 0
+    private var marqueeTimer: Timer?
+    private let maxStatusWidth: CGFloat = 100
+
+    private func estWidth(_ s: some Sequence<Character>) -> CGFloat {
+        s.reduce(0) { $0 + ($1.isASCII ? 7.5 : 13.5) }
+    }
+
     private func updateStatusTitle() {
-        statusItem.button?.title = state.statusText()
         statusItem.button?.toolTip = state.statusTooltip()
+        let line = state.statusLine()
+        if line != marqueeText {
+            marqueeText = line
+            marqueeOffset = 0
+        }
+        renderStatus()
+    }
+
+    private func renderStatus() {
+        guard let button = statusItem.button else { return }
+        button.alignment = .left
+        if estWidth(marqueeText) <= maxStatusWidth {
+            marqueeTimer?.invalidate()
+            marqueeTimer = nil
+            statusItem.length = NSStatusItem.variableLength
+            button.title = marqueeText
+            return
+        }
+        // 固定幅ウインドウの中でオフセットをずらしながら循環表示する
+        statusItem.length = maxStatusWidth + 4
+        let chars = Array(marqueeText + "　")
+        var s = ""
+        var i = marqueeOffset % chars.count
+        while estWidth(s) < maxStatusWidth + 20 {
+            s.append(chars[i])
+            i = (i + 1) % chars.count
+        }
+        button.title = s
+        if marqueeTimer == nil {
+            marqueeTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) {
+                [weak self] _ in
+                guard let self else { return }
+                self.marqueeOffset += 1
+                self.renderStatus()
+            }
+        }
     }
 
     @objc private func showWindow() {
