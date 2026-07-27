@@ -97,6 +97,11 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
 
     func refresh() {
         guard hasAccess else { return }
+        // ローカルキャッシュの再読込だけでなく、CalDAV等のリモート取得も要求する
+        // （Googleカレンダーで作った直後の予定を「今すぐ更新」で反映させるため。
+        //   実際の取得は非同期に行われ、完了すると EKEventStoreChanged が飛んで
+        //   もう一度 refresh() が走る）
+        store.refreshSourcesIfNecessary()
         let cals = store.calendars(for: .event)
         calendars = cals
             .map {

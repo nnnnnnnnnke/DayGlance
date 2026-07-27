@@ -60,7 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var marqueeText = ""
     private var marqueeOffset = 0
     private var marqueeTimer: Timer?
-    private let maxStatusWidth: CGFloat = 100
+    /// 現在の許容幅。ノッチに丸ごと隠されたのを検知したら自動で縮める
+    private var marqueeWidth: CGFloat = 100
+    private let minMarqueeWidth: CGFloat = 40
 
     private func estWidth(_ s: some Sequence<Character>) -> CGFloat {
         s.reduce(0) { $0 + ($1.isASCII ? 7.5 : 13.5) }
@@ -72,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if line != marqueeText {
             marqueeText = line
             marqueeOffset = 0
+            marqueeWidth = 100  // 表示内容が変わったら幅をリセットして再適応
         }
         renderStatus()
     }
@@ -79,28 +82,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func renderStatus() {
         guard let button = statusItem.button else { return }
         button.alignment = .left
-        if estWidth(marqueeText) <= maxStatusWidth {
+        button.cell?.usesSingleLineMode = true
+        button.lineBreakMode = .byClipping
+        if estWidth(marqueeText) <= marqueeWidth {
             marqueeTimer?.invalidate()
             marqueeTimer = nil
             statusItem.length = NSStatusItem.variableLength
             button.title = marqueeText
-            return
+        } else {
+            // 固定幅ウインドウの中でオフセットをずらしながら循環表示する
+            statusItem.length = marqueeWidth + 4
+            let chars = Array(marqueeText + "　")
+            var s = ""
+            var i = marqueeOffset % chars.count
+            while estWidth(s) < marqueeWidth + 20 {
+                s.append(chars[i])
+                i = (i + 1) % chars.count
+            }
+            button.title = s
+            if marqueeTimer == nil {
+                marqueeTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) {
+                    [weak self] _ in
+                    guard let self else { return }
+                    self.marqueeOffset += 1
+                    self.renderStatus()
+                }
+            }
         }
-        // 固定幅ウインドウの中でオフセットをずらしながら循環表示する
-        statusItem.length = maxStatusWidth + 4
-        let chars = Array(marqueeText + "　")
-        var s = ""
-        var i = marqueeOffset % chars.count
-        while estWidth(s) < maxStatusWidth + 20 {
-            s.append(chars[i])
-            i = (i + 1) % chars.count
-        }
-        button.title = s
-        if marqueeTimer == nil {
-            marqueeTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) {
-                [weak self] _ in
-                guard let self else { return }
-                self.marqueeOffset += 1
+        scheduleNotchCheck()
+    }
+
+    // ノッチ衝突の自動検知:
+    // メニューバー項目はノッチと重なるとmacOSに丸ごと非表示にされる
+    // （ウインドウのocclusionStateから判定できる）。隠されていたら
+    // 幅を一段階縮めて出し直す。表示内容が変わった時に幅は100へ戻る。
+    private var notchCheckScheduled = false
+
+    private func scheduleNotchCheck() {
+        guard !notchCheckScheduled else { return }
+        notchCheckScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self else { return }
+            self.notchCheckScheduled = false
+            // フルスクリーン中はメニューバー自体が隠れるので誤判定しない
+            if let scr = NSScreen.main, scr.visibleFrame.maxY >= scr.frame.maxY - 1 { return }
+            guard let win = self.statusItem.button?.window else { return }
+            if !win.occlusionState.contains(.visible), self.marqueeWidth > self.minMarqueeWidth {
+                self.marqueeWidth = max(self.marqueeWidth - 12, self.minMarqueeWidth)
                 self.renderStatus()
             }
         }
