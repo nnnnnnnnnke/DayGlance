@@ -21,6 +21,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
 
+        tickerView = TickerView()
+        if let button = statusItem.button {
+            button.title = ""
+            tickerView.frame = button.bounds
+            tickerView.autoresizingMask = [.width, .height]
+            button.addSubview(tickerView)
+        }
+
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 330, height: 740),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -56,17 +64,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // メニューバーのティッカー表示。
     // ノッチ搭載Macではメニューバー項目が長いとmacOSに丸ごと非表示にされるため、
-    // 収まらないときは幅を固定して文字を横に流す（マーキー）。
+    // 収まらないときは幅を固定し、ピクセル単位のなめらかなマーキーで文字を流す。
     private var marqueeText = ""
-    private var marqueeOffset = 0
-    private var marqueeTimer: Timer?
+    private var tickerView: TickerView!
+    private var scrollTimer: Timer?
     /// 現在の許容幅。ノッチに丸ごと隠されたのを検知したら自動で縮める
     private var marqueeWidth: CGFloat = 100
     private let minMarqueeWidth: CGFloat = 40
-
-    private func estWidth(_ s: some Sequence<Character>) -> CGFloat {
-        s.reduce(0) { $0 + ($1.isASCII ? 7.5 : 13.5) }
-    }
+    private let iconSpan: CGFloat = 24  // 満ちる円アイコンぶんの幅
 
     /// 1日の経過割合（0.0=0時 〜 1.0=24時）
     private func dayFraction(_ d: Date = Date()) -> CGFloat {
@@ -100,12 +105,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateStatusTitle() {
         statusItem.button?.toolTip = state.statusTooltip()
-        statusItem.button?.image = progressIcon()
-        statusItem.button?.imagePosition = .imageLeading
+        tickerView.icon = progressIcon()
         let line = state.statusLine()
         if line != marqueeText {
             marqueeText = line
-            marqueeOffset = 0
+            tickerView.offset = 0
             marqueeWidth = 100  // 表示内容が変わったら幅をリセットして再適応
         }
         // 縮んだ幅の復元: いま見えていて、最後の縮小から十分経っていれば広げ直す
@@ -120,35 +124,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func renderStatus() {
         guard let button = statusItem.button else { return }
-        button.alignment = .left
-        button.cell?.usesSingleLineMode = true
-        button.lineBreakMode = .byClipping
-        if estWidth(marqueeText) <= marqueeWidth {
-            marqueeTimer?.invalidate()
-            marqueeTimer = nil
-            statusItem.length = NSStatusItem.variableLength
-            button.title = marqueeText
+        tickerView.text = marqueeText
+        if tickerView.textWidth <= marqueeWidth {
+            scrollTimer?.invalidate()
+            scrollTimer = nil
+            tickerView.scrolling = false
+            tickerView.offset = 0
+            statusItem.length = iconSpan + tickerView.textWidth + 6
         } else {
-            // 固定幅ウインドウの中でオフセットをずらしながら循環表示する
-            // （+22はアイコンぶんの幅）
-            statusItem.length = marqueeWidth + 4 + 22
-            let chars = Array(marqueeText + "　")
-            var s = ""
-            var i = marqueeOffset % chars.count
-            while estWidth(s) < marqueeWidth + 20 {
-                s.append(chars[i])
-                i = (i + 1) % chars.count
-            }
-            button.title = s
-            if marqueeTimer == nil {
-                marqueeTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) {
-                    [weak self] _ in
-                    guard let self else { return }
-                    self.marqueeOffset += 1
-                    self.renderStatus()
+            tickerView.scrolling = true
+            statusItem.length = iconSpan + marqueeWidth + 6
+            if scrollTimer == nil {
+                // 30fps・約36pt/秒のなめらかなピクセルスクロール
+                let t = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+                    self?.tickerView.step(by: 1.2)
                 }
+                RunLoop.main.add(t, forMode: .common)
+                scrollTimer = t
             }
         }
+        tickerView.frame = button.bounds
+        tickerView.needsDisplay = true
         scheduleNotchCheck()
     }
 
@@ -188,5 +184,68 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func quit() {
         NSApp.terminate(nil)
+    }
+}
+
+/// ピクセル単位でなめらかに流れるメニューバーティッカー。
+/// クリックはhitTestで素通しし、ステータスボタンのメニューを邪魔しない。
+final class TickerView: NSView {
+    var icon: NSImage?
+    var scrolling = false
+    var offset: CGFloat = 0
+    var text: String = "" {
+        didSet {
+            if text != oldValue {
+                cachedWidth = nil
+                needsDisplay = true
+            }
+        }
+    }
+
+    private let font = NSFont.systemFont(ofSize: 13)
+    private let loopGap: CGFloat = 28  // ループの継ぎ目の空白
+    private var cachedWidth: CGFloat?
+
+    private var attrs: [NSAttributedString.Key: Any] {
+        [.font: font, .foregroundColor: NSColor.labelColor]
+    }
+
+    var textWidth: CGFloat {
+        if let w = cachedWidth { return w }
+        let w = NSAttributedString(string: text, attributes: attrs).size().width
+        cachedWidth = w
+        return w
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func step(by delta: CGFloat) {
+        offset += delta
+        let loop = textWidth + loopGap
+        if offset >= loop { offset -= loop }
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let h = bounds.height
+        icon?.draw(in: NSRect(x: 3, y: (h - 18) / 2, width: 18, height: 18))
+        let textX: CGFloat = 24
+        guard bounds.width > textX + 4 else { return }
+        NSGraphicsContext.current?.saveGraphicsState()
+        NSBezierPath(rect: NSRect(x: textX, y: 0, width: bounds.width - textX - 2, height: h))
+            .setClip()
+        let str = NSAttributedString(string: text, attributes: attrs)
+        let y = (h - str.size().height) / 2
+        if scrolling {
+            let loop = textWidth + loopGap
+            var x = textX - offset
+            while x < bounds.width {
+                str.draw(at: NSPoint(x: x, y: y))
+                x += loop
+            }
+        } else {
+            str.draw(at: NSPoint(x: textX, y: y))
+        }
+        NSGraphicsContext.current?.restoreGraphicsState()
     }
 }
