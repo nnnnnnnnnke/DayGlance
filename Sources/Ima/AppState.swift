@@ -72,9 +72,15 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
         NotificationCenter.default.addObserver(
             forName: .EKEventStoreChanged, object: store, queue: .main
         ) { [weak self] _ in self?.refresh() }
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+        // 1分ごとに更新（refresh内のrefreshSourcesIfNecessaryがリモート取得を要求する。
+        // 過剰な取得はEventKit側が適度に間引く）
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             self?.refresh()
         }
+        // スリープ復帰時は待たずに即更新
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.refresh() }
         minuteTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             self?.minuteTick()
         }
