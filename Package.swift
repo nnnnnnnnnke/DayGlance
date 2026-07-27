@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "DayGlance",
+    name: "Ima",
     platforms: [.macOS(.v13)],
     targets: [
-        .executableTarget(name: "DayGlance", path: "Sources/DayGlance")
+        .executableTarget(name: "Ima", path: "Sources/Ima")
     ]
 )

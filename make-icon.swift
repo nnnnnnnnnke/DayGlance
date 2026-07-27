@@ -1,4 +1,4 @@
-// DayGlanceのアプリアイコンをCoreGraphicsで生成する
+// ImaのアプリアイコンをCoreGraphicsで生成する
 // 使い方: swift make-icon.swift <出力先.png>
 // デザイン: 深いネイビーのスクワークルに、微かな目盛り線と
 //           グローする「現在時刻ライン」だけを置いたミニマル構成

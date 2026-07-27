@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "今日の予定を表示", action: #selector(showWindow), keyEquivalent: "")
         menu.addItem(withTitle: "今すぐ更新", action: #selector(refresh), keyEquivalent: "r")
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(withTitle: "DayGlance を終了", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: "Ima を終了", action: #selector(quit), keyEquivalent: "q")
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
 
@@ -25,10 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             contentRect: NSRect(x: 0, y: 0, width: 330, height: 740),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)
-        window.title = "DayGlance"
+        window.title = "Ima"
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: RootView().environmentObject(state))
-        if !window.setFrameUsingName("DayGlanceMain"), let screen = NSScreen.main {
+        if !window.setFrameUsingName("ImaMain"), let screen = NSScreen.main {
             let vis = screen.visibleFrame
             let w: CGFloat = 330
             let h: CGFloat = min(760, vis.height - 24)
@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSRect(x: vis.maxX - w - 12, y: vis.maxY - h - 12, width: w, height: h),
                 display: true)
         }
-        window.setFrameAutosaveName("DayGlanceMain")
+        window.setFrameAutosaveName("ImaMain")
         showWindow()
 
         statusTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in

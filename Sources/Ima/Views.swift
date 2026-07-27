@@ -81,7 +81,7 @@ struct RootView: View {
             if state.accessDenied {
                 Text("カレンダーへのアクセスが許可されていません")
                     .multilineTextAlignment(.center)
-                Text("「システム設定 → プライバシーとセキュリティ → カレンダー」で\nDayGlance をオンにしてください")
+                Text("「システム設定 → プライバシーとセキュリティ → カレンダー」で\nIma をオンにしてください")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -326,7 +326,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Button("テスト送信") {
-                        state.postWebhook(text: "✅ DayGlance テスト送信")
+                        state.postWebhook(text: "✅ Ima テスト送信")
                     }
                     .disabled(!state.hasWebhooks)
                 }

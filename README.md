@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="DayGlance icon">
+  <img src="docs/icon.png" width="128" alt="Ima icon">
 </p>
 
-<h1 align="center">DayGlance</h1>
+<h1 align="center">Ima</h1>
 
 <p align="center">
   A tiny macOS menu bar app that keeps today's schedule always in sight —<br>
@@ -11,12 +11,14 @@
 
 ---
 
-*English first, [日本語版はこちら](#dayglance日本語).*
+*English first, [日本語版はこちら](#ima日本語).*
+
+**Ima**（今）is Japanese for "now" — named after the glowing now-line at the heart of its icon and timeline.
 
 Built with SwiftUI + EventKit. No account sign-in of its own, no Electron, no third-party dependencies — it reads whatever calendars macOS already knows about (Google, iCloud, Exchange, …).
 
 <p align="center">
-  <img src="docs/screenshot.png" width="330" alt="DayGlance timeline window">
+  <img src="docs/screenshot.png" width="330" alt="Ima timeline window">
 </p>
 
 ## Features
@@ -36,17 +38,17 @@ Built with SwiftUI + EventKit. No account sign-in of its own, no Electron, no th
 ## Build & install
 
 ```bash
-git clone https://github.com/nnnnnnnnnke/DayGlance.git
-cd DayGlance
-./build.sh                          # builds and installs ~/Applications/DayGlance.app
-open ~/Applications/DayGlance.app
+git clone https://github.com/nnnnnnnnnke/Ima.git
+cd Ima
+./build.sh                          # builds and installs ~/Applications/Ima.app
+open ~/Applications/Ima.app
 ```
 
 On first launch, allow **calendar access** and **notifications** when prompted.
 
 ### Start at login (optional)
 
-Save this as `~/Library/LaunchAgents/com.nukui.dayglance.plist`:
+Save this as `~/Library/LaunchAgents/com.nukui.ima.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -54,12 +56,12 @@ Save this as `~/Library/LaunchAgents/com.nukui.dayglance.plist`:
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.nukui.dayglance</string>
+	<string>com.nukui.ima</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/usr/bin/open</string>
 		<string>-a</string>
-		<string>~/Applications/DayGlance.app</string>
+		<string>~/Applications/Ima.app</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -67,7 +69,7 @@ Save this as `~/Library/LaunchAgents/com.nukui.dayglance.plist`:
 </plist>
 ```
 
-Then run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.dayglance.plist`.
+Then run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.plist`.
 
 ## Settings
 
@@ -90,12 +92,12 @@ Click the menu bar item → **Show today's schedule** opens the window; the gear
 ---
 
 <p align="center">
-  <img src="docs/icon.png" width="96" alt="DayGlanceアイコン">
+  <img src="docs/icon.png" width="96" alt="Imaアイコン">
 </p>
 
-# DayGlance（日本語）
+# Ima（日本語）
 
-その日の予定を常に視界に入れておくための、小さなmacOSメニューバーアプリです。24時間タイムライン表示・開始前通知・Slack / Discord連携（任意）を備えています。
+その日の予定を常に視界に入れておくための、小さなmacOSメニューバーアプリです。名前の「Ima」は日本語の「今」— アイコンとタイムラインの中心にある、光る現在時刻ラインに由来します。24時間タイムライン表示・開始前通知・Slack / Discord連携（任意）を備えています。
 
 SwiftUI + EventKit製。アプリ独自のサインインは不要・Electron不使用・外部依存ゼロ。macOSに登録済みのカレンダー（Google、iCloud、Exchangeなど）をそのまま読み取ります。
 
@@ -116,17 +118,17 @@ SwiftUI + EventKit製。アプリ独自のサインインは不要・Electron不
 ## ビルドとインストール
 
 ```bash
-git clone https://github.com/nnnnnnnnnke/DayGlance.git
-cd DayGlance
-./build.sh                          # ビルドして ~/Applications/DayGlance.app に配置
-open ~/Applications/DayGlance.app
+git clone https://github.com/nnnnnnnnnke/Ima.git
+cd Ima
+./build.sh                          # ビルドして ~/Applications/Ima.app に配置
+open ~/Applications/Ima.app
 ```
 
 初回起動時に**カレンダーへのアクセス**と**通知**を許可してください。
 
 ### ログイン時に自動起動（任意）
 
-上記英語版のplistを `~/Library/LaunchAgents/com.nukui.dayglance.plist` に保存し、`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.dayglance.plist` を実行します。
+上記英語版のplistを `~/Library/LaunchAgents/com.nukui.ima.plist` に保存し、`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.plist` を実行します。
 
 ## 設定
 
