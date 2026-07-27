@@ -75,6 +75,8 @@ open ~/Applications/Ima.app
 1. Add your calendar account in **System Settings → Internet Accounts** — for Google, enable **Calendars**. No in-app OAuth
 2. Launch Ima, grant **calendar access** and **notifications**
 
+> **Shared Google calendars missing?** Google doesn't sync shared/group calendars to macOS by default. Open [calendar.google.com/calendar/syncselect](https://calendar.google.com/calendar/syncselect), check the calendars you want on your Mac, and save — they'll appear in Ima within a few minutes.
+
 ### Start at login (optional)
 
 Save this as `~/Library/LaunchAgents/com.nukui.ima.plist`:
@@ -167,6 +169,8 @@ open ~/Applications/Ima.app
 
 1. 「**システム設定 → インターネットアカウント**」にカレンダーのアカウントを追加 — Googleの場合は「**カレンダー**」をオン。アプリ内OAuthはありません
 2. Imaを起動して**カレンダーへのアクセス**と**通知**を許可
+
+> **共有カレンダーが出てこない場合**: Googleは共有・グループカレンダーをデフォルトではMacに同期しません。[calendar.google.com/calendar/syncselect](https://calendar.google.com/calendar/syncselect) を開いて同期したいカレンダーにチェックを入れて保存すると、数分でImaにも表示されます。
 
 ログイン時の自動起動は、英語版セクションのplistを `~/Library/LaunchAgents/com.nukui.ima.plist` に保存して `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.plist` を実行してください。
 

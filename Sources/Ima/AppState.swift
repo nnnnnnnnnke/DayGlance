@@ -117,6 +117,8 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
                     color: $0.cgColor.flatMap { NSColor(cgColor: $0) } ?? .systemBlue)
             }
             .sorted { ($0.account, $0.title) < ($1.account, $1.title) }
+        // 診断用: 認識中のカレンダー名を書き出す（defaults read com.nukui.Ima knownCalendarTitles で確認可）
+        defaults.set(calendars.map(\.title), forKey: "knownCalendarTitles")
         let active = cals.filter { !excludedCalendarIDs.contains($0.calendarIdentifier) }
         guard !active.isEmpty else {
             events = []
