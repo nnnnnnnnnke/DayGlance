@@ -1,39 +1,51 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Ima icon">
+  <img src="docs/icon.png" width="120" alt="Ima icon">
 </p>
 
-<h1 align="center">Ima</h1>
+<h1 align="center">Ima（今）</h1>
 
 <p align="center">
-  A tiny macOS menu bar app that keeps today's schedule always in sight —<br>
-  a 24-hour timeline, notifications before each event, and optional Slack / Discord reminders.
+  <b>Your schedule, scrolling through your menu bar.</b><br>
+  今日の予定が、メニューバーを流れていく。
+</p>
+
+<p align="center">
+  <a href="https://github.com/nnnnnnnnnke/Ima/releases"><img src="https://img.shields.io/github/v/release/nnnnnnnnnke/Ima?color=c79a5b" alt="Release"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-1b2030" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/arch-Apple%20Silicon%20%7C%20Intel-1b2030" alt="Universal">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nnnnnnnnnke/Ima?color=c79a5b" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <img src="docs/ticker.gif" width="640" alt="Today's events scrolling through the macOS menu bar">
 </p>
 
 ---
 
 *English first, [日本語版はこちら](#ima日本語).*
 
-**Ima**（今）is Japanese for "now" — named after the glowing now-line at the heart of its icon and timeline.
+**Ima**（今）is Japanese for "now". It keeps *today* in the corner of your eye, so you stop missing what's next.
 
-Built with SwiftUI + EventKit. No account sign-in of its own, no Electron, no third-party dependencies — it reads whatever calendars macOS already knows about (Google, iCloud, Exchange, …).
+## ⏱ The ticker
 
-<p align="center">
-  <img src="docs/screenshot.png" width="330" alt="Ima timeline window">
-</p>
+The headline feature: **today's remaining events flow through your menu bar** as a compact ticker — `[16:30]Standup [17:00]1on1 [17:30]Review` — always visible, zero clicks. When everything fits, it sits still; when it doesn't, it scrolls.
 
-## Features
+- **Today only.** Once your day is done it says so — it never confuses you with tomorrow's schedule
+- **Notch-aware.** If macOS hides the ticker behind the MacBook notch, Ima detects it and narrows itself until it's visible again — then grows back when space frees up
+- **The filling circle.** The little icon beside the ticker fills with gold as the day passes: empty at midnight, half at noon, full when the day is over. The app icon shares the same design
+- **Hover** for the full list of what's left today
 
-- **Menu bar "next up"** — the next event and how soon it starts, always visible. The text is kept ultra-compact on purpose so the MacBook notch never swallows it
-- **24-hour timeline** — a floating window showing today's events on a vertical timeline with a live "now" line; overlapping events are laid out side by side
-- **Notifications** — macOS notifications N minutes before each event (default: 10) and at start time
-- **Slack / Discord** — optional webhooks: a morning digest of the day's events plus pre-event alerts, sent to your channel
-- **Calendar picker** — choose which calendars are shown (and notified about)
+## 🗓 More than a ticker
 
-## Requirements
+<img src="docs/screenshot.png" align="right" width="280" alt="24-hour timeline window">
 
-- macOS 13 or later
-- Xcode or Command Line Tools (to build)
-- Your calendars added to macOS: **System Settings → Internet Accounts**. For Google Calendar, add your Google account there and enable **Calendars** — no in-app OAuth needed
+- **24-hour timeline** — a floating window with today's events laid out vertically, a live "now" line cutting through it, and overlapping events side by side
+- **Notifications** — N minutes before each event (default 10) and at start time
+- **Slack / Discord** — optional webhooks: a morning digest plus pre-event alerts to your channel
+- **Calendar picker** — choose which calendars are shown and notified
+- **No sign-in of its own** — reads whatever macOS Calendar already syncs (Google, iCloud, Exchange, …) via EventKit. No Electron, no dependencies
+
+<br clear="right">
 
 ## Install
 
@@ -58,7 +70,10 @@ cd Ima
 open ~/Applications/Ima.app
 ```
 
-On first launch, allow **calendar access** and **notifications** when prompted.
+## Setup
+
+1. Add your calendar account in **System Settings → Internet Accounts** — for Google, enable **Calendars**. No in-app OAuth
+2. Launch Ima, grant **calendar access** and **notifications**
 
 ### Start at login (optional)
 
@@ -87,17 +102,12 @@ Then run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.
 
 ## Settings
 
-Click the menu bar item → **Show today's schedule** opens the window; the gear icon opens settings:
-
-- Notification lead time / notify at start
-- Keep window always on top
-- Calendars to show
-- Slack Incoming Webhook URL / Discord Webhook URL, and the morning digest time
+Click the menu bar item → **Show today's schedule** opens the timeline; the gear icon opens settings: notification lead time, always-on-top, calendars to show, Slack / Discord webhook URLs and the morning digest time.
 
 ## Notes
 
-- On notched MacBooks, macOS hides menu bar items that would overlap the notch — that's why the status text is aggressively truncated.
-- Regenerate the app icon after editing [make-icon.swift](make-icon.swift): `swift make-icon.swift` then rebuild.
+- New events you just created reach the Mac on its CalDAV schedule; **"Refresh now"** in the menu forces a remote fetch
+- Regenerate the app icon with `swift make-icon.swift out.png [dayFraction]`
 
 ## License
 
@@ -106,28 +116,29 @@ Click the menu bar item → **Show today's schedule** opens the window; the gear
 ---
 
 <p align="center">
-  <img src="docs/icon.png" width="96" alt="Imaアイコン">
+  <img src="docs/ticker.gif" width="640" alt="メニューバーを流れる今日の予定">
 </p>
 
 # Ima（日本語）
 
-その日の予定を常に視界に入れておくための、小さなmacOSメニューバーアプリです。名前の「Ima」は日本語の「今」— アイコンとタイムラインの中心にある、光る現在時刻ラインに由来します。24時間タイムライン表示・開始前通知・Slack / Discord連携（任意）を備えています。
+**Ima** は日本語の「今」。*今日* を常に視界の隅に置いて、「次の予定」を忘れない状態をつくるmacOSメニューバーアプリです。
 
-SwiftUI + EventKit製。アプリ独自のサインインは不要・Electron不使用・外部依存ゼロ。macOSに登録済みのカレンダー（Google、iCloud、Exchangeなど）をそのまま読み取ります。
+## ⏱ ティッカー — 最大の特徴
 
-## 機能
+**今日の残り予定がメニューバーを流れます。** `[16:30]スタンドアップ [17:00]1on1 [17:30]レビュー` のようなコンパクトなティッカーが常時表示され、クリックは不要。全部収まるときは静止し、収まらないときだけ流れます。
 
-- **メニューバーに「次の予定」** — 次の予定と開始までの時間を常時表示。MacBookのノッチに隠されないよう、表示幅を意図的に最小化しています
-- **24時間タイムライン** — その日の予定を縦のタイムラインに表示するフローティングウィンドウ。現在時刻の赤いラインがリアルタイムに動き、重なった予定は横に並べて描画します
-- **通知** — 各予定のN分前（デフォルト10分）と開始時刻にmacOS通知
-- **Slack / Discord連携** — Webhookを設定すると、毎朝の予定まとめと開始前アラートがチャンネルに届きます（任意）
-- **カレンダー選択** — 表示（＝通知対象）にするカレンダーを選べます
+- **今日だけ。** 予定が終われば「予定なし」— 明日の予定と紛らわしくなることはありません
+- **ノッチ対応。** MacBookのノッチにティッカーが隠されるとImaが自動検知し、表示されるまで幅を自動で縮めます（空きができれば広がって戻る自己修復型）
+- **満ちる円。** ティッカーの隣の小さな円は1日の経過とともに金色に満ちていきます — 0時に空、正午に半分、1日の終わりに満ちる。アプリアイコンも同じデザインです
+- **マウスオーバー**で今日の残り予定の全リストを表示
 
-## 動作環境
+## 🗓 ティッカーだけじゃない
 
-- macOS 13以降
-- ビルドにXcodeまたはCommand Line Toolsが必要
-- カレンダーをmacOSに登録しておくこと: **システム設定 → インターネットアカウント**。Googleカレンダーの場合はここでGoogleアカウントを追加し「**カレンダー**」をオンにするだけです（アプリ内OAuthはありません）
+- **24時間タイムライン** — その日の予定を縦に並べたフローティングウィンドウ。現在時刻の赤いラインがリアルタイムに動き、重なった予定は横に並びます
+- **通知** — 各予定のN分前（デフォルト10分）と開始時刻
+- **Slack / Discord連携** — Webhookで毎朝のまとめ＋開始前アラートをチャンネルへ（任意）
+- **カレンダー選択** — 表示・通知対象のカレンダーを選択可能
+- **アプリ独自のサインインなし** — macOSカレンダーが同期しているもの（Google、iCloud、Exchange…）をEventKit経由でそのまま読みます。Electron不使用・外部依存ゼロ
 
 ## インストール
 
@@ -152,25 +163,21 @@ cd Ima
 open ~/Applications/Ima.app
 ```
 
-初回起動時に**カレンダーへのアクセス**と**通知**を許可してください。
+## セットアップ
 
-### ログイン時に自動起動（任意）
+1. 「**システム設定 → インターネットアカウント**」にカレンダーのアカウントを追加 — Googleの場合は「**カレンダー**」をオン。アプリ内OAuthはありません
+2. Imaを起動して**カレンダーへのアクセス**と**通知**を許可
 
-上記英語版のplistを `~/Library/LaunchAgents/com.nukui.ima.plist` に保存し、`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.plist` を実行します。
+ログイン時の自動起動は、英語版セクションのplistを `~/Library/LaunchAgents/com.nukui.ima.plist` に保存して `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nukui.ima.plist` を実行してください。
 
 ## 設定
 
-メニューバーの項目をクリック → 「**今日の予定を表示**」でウィンドウ表示、歯車アイコンで設定画面が開きます:
-
-- 通知のタイミング（開始N分前／開始時）
-- ウィンドウを常に手前に表示
-- 表示するカレンダー
-- Slack Incoming Webhook URL / Discord Webhook URL、毎朝のまとめ送信時刻
+メニューバーの項目をクリック → 「**今日の予定を表示**」でタイムライン表示、歯車アイコンで設定画面：通知タイミング、常に手前に表示、表示カレンダー、Slack / Discord Webhook URLと毎朝のまとめ送信時刻。
 
 ## 補足
 
-- ノッチ付きMacBookでは、ノッチと重なるメニューバー項目をmacOSが丸ごと非表示にします。ステータス表示を強めに切り詰めているのはそのためです。
-- アプリアイコンは [make-icon.swift](make-icon.swift) を編集後、`swift make-icon.swift` で再生成できます。
+- 作成した直後の予定はmacOSの定期同期を待ちます。メニューの「**今すぐ更新**」でリモート取得を強制できます
+- アプリアイコンは `swift make-icon.swift 出力先.png [経過割合]` で再生成できます
 
 ## ライセンス
 
