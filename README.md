@@ -35,7 +35,21 @@ Built with SwiftUI + EventKit. No account sign-in of its own, no Electron, no th
 - Xcode or Command Line Tools (to build)
 - Your calendars added to macOS: **System Settings → Internet Accounts**. For Google Calendar, add your Google account there and enable **Calendars** — no in-app OAuth needed
 
-## Build & install
+## Install
+
+### Homebrew (recommended)
+
+```bash
+brew install nnnnnnnnnke/tap/ima
+xattr -d com.apple.quarantine /Applications/Ima.app   # clear Gatekeeper quarantine (the app is not notarized)
+open /Applications/Ima.app
+```
+
+### Manual download
+
+Download `Ima-x.y.z.zip` from [Releases](https://github.com/nnnnnnnnnke/Ima/releases), unzip, and move `Ima.app` to Applications. Gatekeeper blocks the first launch of non-notarized apps — either run the `xattr -d` command above, or launch it once and approve it in **System Settings → Privacy & Security → "Open Anyway"**.
+
+### Build from source
 
 ```bash
 git clone https://github.com/nnnnnnnnnke/Ima.git
@@ -115,7 +129,21 @@ SwiftUI + EventKit製。アプリ独自のサインインは不要・Electron不
 - ビルドにXcodeまたはCommand Line Toolsが必要
 - カレンダーをmacOSに登録しておくこと: **システム設定 → インターネットアカウント**。Googleカレンダーの場合はここでGoogleアカウントを追加し「**カレンダー**」をオンにするだけです（アプリ内OAuthはありません）
 
-## ビルドとインストール
+## インストール
+
+### Homebrew（推奨）
+
+```bash
+brew install nnnnnnnnnke/tap/ima
+xattr -d com.apple.quarantine /Applications/Ima.app   # 検疫解除（公証なしアプリのため）
+open /Applications/Ima.app
+```
+
+### 手動ダウンロード
+
+[Releases](https://github.com/nnnnnnnnnke/Ima/releases) から `Ima-x.y.z.zip` をダウンロードして解凍し、`Ima.app` をアプリケーションフォルダへ。公証していないアプリのため初回起動はGatekeeperにブロックされます — 上記の `xattr -d` コマンドを実行するか、一度起動を試みてから「**システム設定 → プライバシーとセキュリティ → このまま開く**」で許可してください。
+
+### ソースからビルド
 
 ```bash
 git clone https://github.com/nnnnnnnnnke/Ima.git
