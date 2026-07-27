@@ -1,10 +1,12 @@
-// ImaのアプリアイコンをCoreGraphicsで生成する
-// 使い方: swift make-icon.swift <出力先.png>
-// デザイン: 深いネイビーのスクワークルに、微かな目盛り線と
-//           グローする「現在時刻ライン」だけを置いたミニマル構成
+// Imaのアプリアイコン「満ちる円」をCoreGraphicsで生成する
+// 使い方: swift make-icon.swift <出力先.png> [t]
+//   t = 1日の経過割合 0.0〜1.0（省略時 0.5 = 正午）。
+//   円の上から金色が満ち、境界の金ラインが現在時刻を表す。
 import AppKit
 
-let outPath = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon-1024.png"
+let args = CommandLine.arguments
+let outPath = args.count > 1 ? args[1] : "AppIcon-1024.png"
+let t: CGFloat = args.count > 2 ? CGFloat(Double(args[2]) ?? 0.5) : 0.5
 
 let rep = NSBitmapImageRep(
     bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
@@ -28,41 +30,36 @@ drop.shadowColor = NSColor.black.withAlphaComponent(0.35)
 drop.shadowOffset = NSSize(width: 0, height: -14)
 drop.shadowBlurRadius = 28
 drop.set()
-rgb(0.04, 0.05, 0.10).setFill()
+rgb(0.10, 0.12, 0.18).setFill()
 squircle.fill()
 NSShadow().set()
-
-// 背景: 深いネイビーのグラデーション
-NSGradient(colors: [rgb(0.035, 0.045, 0.095), rgb(0.10, 0.12, 0.22)])!
+NSGradient(colors: [rgb(0.09, 0.11, 0.17), rgb(0.12, 0.14, 0.21)])!
     .draw(in: squircle, angle: 90)
 squircle.addClip()
 
-// 微かな目盛り線
-rgb(1, 1, 1, 0.10).setFill()
-NSBezierPath(roundedRect: NSRect(x: 230, y: 641, width: 560, height: 10), xRadius: 5, yRadius: 5).fill()
-NSBezierPath(roundedRect: NSRect(x: 230, y: 253, width: 400, height: 10), xRadius: 5, yRadius: 5).fill()
+// 円（未経過部分 = 暗いグレー）
+let cx: CGFloat = 512, cy: CGFloat = 518, r: CGFloat = 300
+let circle = NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+rgb(0.235, 0.255, 0.31).setFill()
+circle.fill()
 
-// 現在時刻ライン（グロー付き・赤→オレンジのグラデーション）
-let lineRect = NSRect(x: 268, y: 444, width: 526, height: 16)
-let linePath = NSBezierPath(roundedRect: lineRect, xRadius: 8, yRadius: 8)
-let glow = NSShadow()
-glow.shadowColor = rgb(1.0, 0.30, 0.36, 0.85)
-glow.shadowOffset = .zero
-glow.shadowBlurRadius = 48
-glow.set()
-rgb(1.0, 0.30, 0.40).setFill()
-linePath.fill()
-NSShadow().set()
-NSGradient(colors: [rgb(1.0, 0.23, 0.36), rgb(1.0, 0.63, 0.30)])!.draw(in: linePath, angle: 0)
+// 経過した時間ぶんだけ、上から金色が満ちる
+let boundaryY = cy + r - (r * 2) * t
+NSGraphicsContext.current?.saveGraphicsState()
+circle.addClip()
+rgb(0.78, 0.61, 0.36).setFill()
+NSRect(x: cx - r, y: boundaryY, width: r * 2, height: cy + r - boundaryY).fill()
+NSGraphicsContext.current?.restoreGraphicsState()
 
-// 左端のドット
-glow.shadowBlurRadius = 50
-glow.set()
-rgb(1.0, 0.30, 0.38).setFill()
-NSBezierPath(ovalIn: NSRect(x: 178, y: 416, width: 72, height: 72)).fill()
-NSShadow().set()
+// 現在時刻の金ライン（円より少し長い）
+let barHalf = r + 34
+rgb(0.88, 0.69, 0.40).setFill()
+NSBezierPath(
+    roundedRect: NSRect(x: cx - barHalf, y: boundaryY - 19, width: barHalf * 2, height: 38),
+    xRadius: 19, yRadius: 19
+).fill()
 
 NSGraphicsContext.restoreGraphicsState()
 try! rep.representation(using: .png, properties: [:])!
     .write(to: URL(fileURLWithPath: outPath))
-print("wrote \(outPath)")
+print("wrote \(outPath) (t=\(t))")

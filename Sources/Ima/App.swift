@@ -68,13 +68,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         s.reduce(0) { $0 + ($1.isASCII ? 7.5 : 13.5) }
     }
 
+    /// 1日の経過割合（0.0=0時 〜 1.0=24時）
+    private func dayFraction(_ d: Date = Date()) -> CGFloat {
+        let start = Calendar.current.startOfDay(for: d)
+        return CGFloat(d.timeIntervalSince(start) / 86400)
+    }
+
+    /// メニューバー用の動的「満ちる円」— 実時刻に応じて金色が上から満ちる
+    private func progressIcon() -> NSImage {
+        let t = dayFraction()
+        return NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+            let cx: CGFloat = 9, cy: CGFloat = 9, r: CGFloat = 7
+            let circle = NSBezierPath(
+                ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+            NSColor(calibratedWhite: 0.5, alpha: 0.45).setFill()
+            circle.fill()
+            let boundaryY = cy + r - (r * 2) * t
+            NSGraphicsContext.current?.saveGraphicsState()
+            circle.addClip()
+            NSColor(calibratedRed: 0.78, green: 0.61, blue: 0.36, alpha: 1).setFill()
+            NSRect(x: cx - r, y: boundaryY, width: r * 2, height: cy + r - boundaryY).fill()
+            NSGraphicsContext.current?.restoreGraphicsState()
+            NSColor(calibratedRed: 0.88, green: 0.69, blue: 0.40, alpha: 1).setFill()
+            NSBezierPath(
+                roundedRect: NSRect(x: cx - r - 1.5, y: boundaryY - 1.1, width: r * 2 + 3, height: 2.2),
+                xRadius: 1.1, yRadius: 1.1
+            ).fill()
+            return true
+        }
+    }
+
     private func updateStatusTitle() {
         statusItem.button?.toolTip = state.statusTooltip()
+        statusItem.button?.image = progressIcon()
+        statusItem.button?.imagePosition = .imageLeading
         let line = state.statusLine()
         if line != marqueeText {
             marqueeText = line
             marqueeOffset = 0
             marqueeWidth = 100  // 表示内容が変わったら幅をリセットして再適応
+        }
+        // 縮んだ幅の復元: いま見えていて、最後の縮小から十分経っていれば広げ直す
+        // （フルスクリーン中の誤検知で縮みっぱなしになるのを防ぐ。
+        //   本当に狭い環境ではすぐ再縮小されるが、5分の制振で点滅は起きない）
+        if marqueeWidth < 100, Date().timeIntervalSince(lastShrinkAt) > 300,
+            let win = statusItem.button?.window, win.occlusionState.contains(.visible) {
+            marqueeWidth = min(marqueeWidth + 12, 100)
         }
         renderStatus()
     }
@@ -91,7 +130,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.title = marqueeText
         } else {
             // 固定幅ウインドウの中でオフセットをずらしながら循環表示する
-            statusItem.length = marqueeWidth + 4
+            // （+22はアイコンぶんの幅）
+            statusItem.length = marqueeWidth + 4 + 22
             let chars = Array(marqueeText + "　")
             var s = ""
             var i = marqueeOffset % chars.count
@@ -117,6 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // （ウインドウのocclusionStateから判定できる）。隠されていたら
     // 幅を一段階縮めて出し直す。表示内容が変わった時に幅は100へ戻る。
     private var notchCheckScheduled = false
+    private var lastShrinkAt = Date.distantPast
 
     private func scheduleNotchCheck() {
         guard !notchCheckScheduled else { return }
@@ -129,6 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let win = self.statusItem.button?.window else { return }
             if !win.occlusionState.contains(.visible), self.marqueeWidth > self.minMarqueeWidth {
                 self.marqueeWidth = max(self.marqueeWidth - 12, self.minMarqueeWidth)
+                self.lastShrinkAt = Date()
                 self.renderStatus()
             }
         }

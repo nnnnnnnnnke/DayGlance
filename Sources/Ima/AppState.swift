@@ -180,7 +180,7 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
     /// （明日以降の予定は含めない）
     func statusLine() -> String {
         let items = todayRemaining()
-        if items.isEmpty { return "📅予定なし" }
+        if items.isEmpty { return "予定なし" }  // 絵文字は不要（満ちる円アイコンが隣にある）
         return items.map { "[\(hhmm($0.start))]\(short($0.title, 12))" }.joined(separator: " ")
     }
 
